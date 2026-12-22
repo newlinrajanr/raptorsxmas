@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Day Celebration - Raptors Batch</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #2b0005;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 56.25vw; /* 16:9 */
+      max-height: 100vh;
+      max-width: 177.78vh; /* 16:9 */
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+
+    .stage img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .glow-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .bulb {
+      position: absolute;
+      width: 2.2%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        #ffffff 0%,
+        #fff7c2 35%,
+        rgba(255, 200, 40, 0.9) 65%,
+        rgba(255, 140, 0, 0) 100%
+      );
+      box-shadow:
+        0 0 8px 2px rgba(255, 255, 255, 0.95),
+        0 0 20px 6px rgba(255, 210, 60, 0.85),
+        0 0 42px 14px rgba(255, 145, 0, 0.65),
+        0 0 70px 22px rgba(255, 90, 0, 0.35);
+      mix-blend-mode: screen;
+      animation: bulbPulse var(--dur, 2.2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .star {
+      position: absolute;
+      width: 6.5%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 220, 0.95) 0%,
+        rgba(255, 230, 90, 0.7) 25%,
+        rgba(255, 195, 30, 0.28) 55%,
+        rgba(255, 180, 0, 0) 78%
+      );
+      mix-blend-mode: screen;
+      animation: starTwinkle var(--dur, 3.1s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes bulbPulse {
+      0%, 100% {
+        opacity: 0.15;
+        filter: brightness(0.6);
+        transform: translate(-50%, -50%) scale(0.75);
+      }
+      50% {
+        opacity: 1;
+        filter: brightness(1.5);
+        transform: translate(-50%, -50%) scale(1.3);
+      }
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% {
+        opacity: 0.15;
+        filter: brightness(0.6);
+        transform: translate(-50%, -50%) scale(0.75) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        filter: brightness(1.4);
+        transform: translate(-50%, -50%) scale(1.35) rotate(12deg);
+      }
+    }
+
+    .wake-badge {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #ffe8a3;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 215, 110, 0.25);
+      z-index: 10;
+      cursor: pointer;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Bottom Music Widget */
+    .music-widget {
+      position: fixed;
+      bottom: 14px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 20;
+      user-select: none;
+    }
+
+    .music-btn-wrap {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .music-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 215, 110, 0.35);
+      background: rgba(0, 0, 0, 0.6);
+      color: #ffe8a3;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      touch-action: none;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .music-btn:active {
+      transform: scale(0.94);
+    }
+
+    .hold-ring {
+      position: absolute;
+      inset: 0;
+      width: 44px;
+      height: 44px;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .hold-ring circle {
+      fill: none;
+      stroke: #ffd875;
+      stroke-width: 3;
+      stroke-dasharray: 126;
+      stroke-dashoffset: 126;
+      stroke-linecap: round;
+    }
+
+    .music-menu {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 215, 110, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .music-menu.open {
+      display: flex;
+    }
+
+    .lang-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 215, 110, 0.4);
+      background: rgba(179, 0, 27, 0.75);
+      color: #fff3cc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      background: rgba(217, 4, 41, 0.95);
+      transform: scale(1.04);
+    }
+
+    .music-controller {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 215, 110, 0.3);
+      backdrop-filter: blur(8px);
+      color: #ffe8a3;
+      font-size: 12px;
+    }
+
+    .music-controller.open {
+      display: flex;
+    }
+
+    .ctrl-btn {
+      background: none;
+      border: none;
+      color: #ffe8a3;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 2px 4px;
+      line-height: 1;
+    }
+
+    .ctrl-btn:hover {
+      color: #ffffff;
+    }
+
+    /* Full-screen bulb-color glow (starts at 2 min) */
+    .screen-bulb-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(255, 220, 100, 0.22) 0%,
+        rgba(255, 170, 40, 0.35) 60%,
+        rgba(255, 120, 0, 0.45) 100%
+      );
+      box-shadow: inset 0 0 120px 40px rgba(255, 200, 60, 0.55);
+      mix-blend-mode: screen;
+      transition: opacity 2.5s ease-in-out;
+    }
+
+    .screen-bulb-glow.active {
+      opacity: 1;
+      animation: screenGlowPulse 3.5s ease-in-out infinite;
+    }
+
+    @keyframes screenGlowPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    /* Snowfall (starts at 2 min) */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 7;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -5%;
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+      user-select: none;
+      animation: snowFall linear forwards;
+    }
+
+    @keyframes snowFall {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% { opacity: 0.9; }
+      90% { opacity: 0.9; }
+      100% {
+        transform: translateY(110vh) translateX(30px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Santa Greeter in the right-side low bottom */
+    .santa-greeter {
+      position: absolute;
+      right: 1%;
+      bottom: 2%;
+      transform: scale(0.85);
+      width: 12.5%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .santa-greeter.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .santa-bubble {
+      background: rgba(255, 248, 225, 0.96);
+      color: #8b0015;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #ffd875;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 215, 100, 0.6);
+      text-align: center;
+      margin-bottom: 5px;
+      font-size: clamp(8px, 0.78vw, 12px);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .santa-bubble .wish-sub {
+      display: block;
+      font-weight: 500;
+      font-size: 0.88em;
+      color: #4a000b;
+      margin-top: 2px;
+    }
+
+    .santa-wave-wrap {
+      position: relative;
+      width: 96%;
+      animation: santaWaveBob 1.1s ease-in-out infinite alternate;
+    }
+
+    .santa-wave-wrap img {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    }
+
+    .santa-gift-badge {
+      position: absolute;
+      bottom: -6px;
+      right: -8px;
+      font-size: clamp(20px, 2.4vw, 34px);
+      filter: drop-shadow(0 0 10px rgba(255, 215, 100, 0.9));
+      animation: giftBounce 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes santaWaveBob {
+      0% { transform: rotate(-3deg) translateY(0); }
+      100% { transform: rotate(3deg) translateY(-6px); }
+    }
+
+    @keyframes giftBounce {
+      0% { transform: scale(1) rotate(-6deg); }
+      100% { transform: scale(1.18) rotate(6deg); }
+    }
+
+    .seek-bar {
+      width: 110px;
+      accent-color: #ffd875;
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .time-label {
+      font-size: 11px;
+      color: #ffe8a3;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Raptors Batch Letters Glow */
+    .raptors-letters-glow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      clip-path: inset(56% 12% 23% 12%);
+      mix-blend-mode: screen;
+      filter: grayscale(1) contrast(7) brightness(0.55) sepia(1) saturate(3) hue-rotate(-10deg) blur(6px);
+      animation: raptorsPulse 2.4s ease-in-out infinite;
+    }
+
+    .raptors-letters-crisp {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      clip-path: inset(56% 12% 23% 12%);
+      mix-blend-mode: screen;
+      filter: grayscale(1) contrast(8) brightness(0.5) sepia(0.8) saturate(2.5) hue-rotate(-10deg);
+      animation: raptorsPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes raptorsPulse {
+      0%, 100% {
+        opacity: 0.1;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <img src="banner.jpg" alt="Christmas Day Celebration - Raptors Batch" />
+    <div class="glow-layer" id="glowLayer"></div>
+    <img src="banner.jpg" class="raptors-letters-glow" alt="" aria-hidden="true" />
+    <img src="banner.jpg" class="raptors-letters-crisp" alt="" aria-hidden="true" />
+
+    <!-- Santa Greeter in right-side space -->
+    <div class="santa-greeter" id="santaGreeter">
+      <div class="santa-bubble" id="santaBubble">
+        <span id="santaName">Hi!</span>
+        <span class="wish-sub" id="santaWish">Merry Christmas!</span>
+      </div>
+      <div class="santa-wave-wrap">
+        <img src="santa.png" alt="Santa Claus" />
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-bulb-glow" id="screenBulbGlow"></div>
+  <div class="snow-layer" id="snowLayer"></div>
+
+  <div class="wake-badge" id="wakeBadge" title="Keeps your screen from turning off while this page is open">
+    Screen Awake: Activating...
+  </div>
+
+  <!-- Bottom Music Icon, 5s Long-Press Menu & Mini Controller -->
+  <div class="music-widget">
+    <div class="music-btn-wrap" title="Long press for 5 seconds to open music">
+      <svg class="hold-ring" viewBox="0 0 44 44">
+        <circle id="holdCircle" cx="22" cy="22" r="20" />
+      </svg>
+      <button class="music-btn" id="musicBtn" aria-label="Music">🎵</button>
+    </div>
+
+    <div class="music-menu" id="musicMenu">
+      <button class="lang-btn" id="btnTamil">🎵 Tamil</button>
+      <button class="lang-btn" id="btnEnglish">🎵 English</button>
+    </div>
+
+    <div class="music-controller" id="musicController">
+      <span id="trackLabel">Playing</span>
+      <button class="ctrl-btn" id="back10Btn" title="Back 10 seconds">⏪10s</button>
+      <button class="ctrl-btn" id="playPauseBtn" title="Play / Pause">⏸</button>
+      <button class="ctrl-btn" id="fwd10Btn" title="Forward 10 seconds">10s⏩</button>
+      <input type="range" class="seek-bar" id="seekBar" min="0" max="100" value="0" step="0.1" title="Drag to seek" />
+      <span class="time-label" id="timeLabel">0:00 / 0:00</span>
+      <button class="ctrl-btn" id="muteBtn" title="Mute / Unmute">🔊</button>
+      <button class="ctrl-btn" id="stopBtn" title="Stop">⏹</button>
+    </div>
+  </div>
+
+  <audio id="bgAudio" loop></audio>
+
+  <script>
+    // Positions (x%, y%) matched to bulbs and stars in banner.jpg
+    const bulbs = [
+      // Top garland
+      [4.2, 4.0], [16.0, 18.0], [27.0, 11.0], [35.0, 28.0],
+      [53.0, 27.0], [60.0, 16.5], [69.0, 13.0], [80.2, 26.0],
+      [85.2, 12.2], [95.0, 11.0],
+      // Bottom garland
+      [5.2, 85.0], [11.8, 96.2], [23.2, 91.5], [33.8, 95.2],
+      [46.8, 88.0], [55.2, 94.0], [63.2, 88.0], [75.2, 92.0],
+      [86.2, 89.2], [96.0, 91.0]
+    ];
+
+    const stars = [
+      [8.3, 31.0], [24.0, 32.0], [28.3, 24.5],
+      [54.7, 33.2], [62.2, 25.0], [78.8, 33.2], [93.8, 31.8]
+    ];
+
+    const glowLayer = document.getElementById('glowLayer');
+
+    function addLights(coords, className) {
+      coords.forEach(([x, y], idx) => {
+        const el = document.createElement('div');
+        el.className = className;
+        el.style.left = `${x}%`;
+        el.style.top = `${y}%`;
+        el.style.setProperty('--dur', `${(2.0 + (idx % 5) * 0.45).toFixed(2)}s`);
+        el.style.setProperty('--delay', `${((idx * 0.37) % 2.5).toFixed(2)}s`);
+        glowLayer.appendChild(el);
+      });
+    }
+
+    addLights(bulbs, 'bulb');
+    addLights(stars, 'star');
+
+    // Screen Wake Lock API to prevent screen from turning off
+    const wakeBadge = document.getElementById('wakeBadge');
+    let wakeLock = null;
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        wakeBadge.textContent = 'Screen Awake: Not supported by browser';
+        return;
+      }
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeBadge.textContent = 'Screen Awake: Active';
+        wakeLock.addEventListener('release', () => {
+          if (document.visibilityState === 'visible') {
+            wakeBadge.textContent = 'Screen Awake: Tap to re-enable';
+          }
+        });
+      } catch (err) {
+        wakeBadge.textContent = 'Screen Awake: Tap anywhere to enable';
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+
+    document.addEventListener('click', () => {
+      if (!wakeLock) requestWakeLock();
+    }, { once: false });
+
+    requestWakeLock();
+
+    // Music Icon 5-second long-press & Mini Controller
+    const musicBtn = document.getElementById('musicBtn');
+    const holdCircle = document.getElementById('holdCircle');
+    const musicMenu = document.getElementById('musicMenu');
+    const musicController = document.getElementById('musicController');
+    const btnTamil = document.getElementById('btnTamil');
+    const btnEnglish = document.getElementById('btnEnglish');
+    const trackLabel = document.getElementById('trackLabel');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const back10Btn = document.getElementById('back10Btn');
+    const fwd10Btn = document.getElementById('fwd10Btn');
+    const seekBar = document.getElementById('seekBar');
+    const timeLabel = document.getElementById('timeLabel');
+    const bgAudio = document.getElementById('bgAudio');
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    let isSeeking = false;
+    seekBar.addEventListener('pointerdown', () => { isSeeking = true; });
+    seekBar.addEventListener('input', () => {
+      if (bgAudio.duration) {
+        const target = (seekBar.value / 100) * bgAudio.duration;
+        timeLabel.textContent = `${formatTime(target)} / ${formatTime(bgAudio.duration)}`;
+      }
+    });
+    seekBar.addEventListener('change', () => {
+      if (bgAudio.duration) {
+        bgAudio.currentTime = (seekBar.value / 100) * bgAudio.duration;
+      }
+      isSeeking = false;
+    });
+    seekBar.addEventListener('pointerup', () => { isSeeking = false; });
+
+    bgAudio.addEventListener('timeupdate', () => {
+      if (!isSeeking && bgAudio.duration) {
+        seekBar.value = (bgAudio.currentTime / bgAudio.duration) * 100;
+        timeLabel.textContent = `${formatTime(bgAudio.currentTime)} / ${formatTime(bgAudio.duration)}`;
+      }
+    });
+
+    bgAudio.addEventListener('loadedmetadata', () => {
+      timeLabel.textContent = `0:00 / ${formatTime(bgAudio.duration)}`;
+    });
+
+    back10Btn.addEventListener('click', () => {
+      bgAudio.currentTime = Math.max(0, bgAudio.currentTime - 10);
+    });
+
+    fwd10Btn.addEventListener('click', () => {
+      if (bgAudio.duration) {
+        bgAudio.currentTime = Math.min(bgAudio.duration, bgAudio.currentTime + 10);
+      }
+    });
+
+    const HOLD_MS = 5000;
+    const CIRCUMFERENCE = 126;
+    let holdStart = null;
+    let holdRaf = null;
+    let autoHideTimer = null;
+
+    function resetAutoHide() {
+      clearTimeout(autoHideTimer);
+      if (musicController.classList.contains('open')) {
+        autoHideTimer = setTimeout(() => {
+          musicController.classList.remove('open');
+        }, 5000);
+      }
+    }
+
+    musicController.addEventListener('pointerdown', resetAutoHide);
+    musicController.addEventListener('pointermove', resetAutoHide);
+    musicController.addEventListener('click', resetAutoHide);
+
+    function updateHold() {
+      const elapsed = Date.now() - holdStart;
+      const progress = Math.min(elapsed / HOLD_MS, 1);
+      holdCircle.style.strokeDashoffset = CIRCUMFERENCE * (1 - progress);
+      if (progress >= 1) {
+        cancelHold();
+        musicMenu.classList.add('open');
+      } else {
+        holdRaf = requestAnimationFrame(updateHold);
+      }
+    }
+
+    function startHold(e) {
+      e.preventDefault();
+      if (bgAudio.src && !bgAudio.paused && !musicController.classList.contains('open')) {
+        musicController.classList.add('open');
+        resetAutoHide();
+      }
+      holdStart = Date.now();
+      cancelAnimationFrame(holdRaf);
+      holdRaf = requestAnimationFrame(updateHold);
+    }
+
+    function cancelHold() {
+      cancelAnimationFrame(holdRaf);
+      holdStart = null;
+      holdCircle.style.strokeDashoffset = CIRCUMFERENCE;
+    }
+
+    musicBtn.addEventListener('pointerdown', startHold);
+    musicBtn.addEventListener('pointerup', cancelHold);
+    musicBtn.addEventListener('pointerleave', cancelHold);
+    musicBtn.addEventListener('pointercancel', cancelHold);
+
+    function playTrack(file, label) {
+      bgAudio.src = file;
+      bgAudio.play();
+      trackLabel.textContent = label;
+      playPauseBtn.textContent = '⏸';
+      musicMenu.classList.remove('open');
+      musicController.classList.add('open');
+      resetAutoHide();
+    }
+
+    btnTamil.addEventListener('click', () => playTrack('TAMIL.mp3', 'Tamil'));
+    btnEnglish.addEventListener('click', () => playTrack('ENGLISH.mp3', 'English'));
+
+    playPauseBtn.addEventListener('click', () => {
+      if (bgAudio.paused) {
+        bgAudio.play();
+        playPauseBtn.textContent = '⏸';
+      } else {
+        bgAudio.pause();
+        playPauseBtn.textContent = '▶';
+      }
+    });
+
+    muteBtn.addEventListener('click', () => {
+      bgAudio.muted = !bgAudio.muted;
+      muteBtn.textContent = bgAudio.muted ? '🔇' : '🔊';
+    });
+
+    stopBtn.addEventListener('click', () => {
+      bgAudio.pause();
+      bgAudio.currentTime = 0;
+      musicController.classList.remove('open');
+    });
+
+    // 2-Minute Delayed Effects: Whole-Screen Bulb Glow + Snowfall + Santa Wishes for 47 Members
+    const members = [
+      "Aadhish B", "Absar A", "Adeline Franka Jon", "Akash R H", "Ananthi M",
+      "Ardan M", "Bharath P", "Bhavaneethan A", "Boobalan C", "Divya Dharshini V",
+      "Durga Sri T", "Farsiya H", "Gokul Priya T", "Gopika V", "Hanan Hamza",
+      "Hariharan P", "Janani S", "John Gilbert J", "Kishor A", "Maanasha S P",
+      "Mohanamuthu M", "Netra S S", "Newlin Raja N R", "Pranathy L", "Rajkumar M",
+      "Raksedha S", "Raksheta A", "Rebekkal A", "Sachin Fradhos P", "Santhiya G",
+      "Santhosh K", "Saranya M", "Shreya Shameer T", "Sivapriya S", "Sowbarnika R",
+      "Sowmiya H", "Sreedev P", "Sudharshan R", "Sumithra V", "Suwathi B",
+      "Swathi R", "Swetha B", "Thangamani P", "Thousif Sinha S", "Vijayadharshan A",
+      "Vishnupriya R", "Yashika A"
+    ];
+
+    const wishes = [
+      "Merry Christmas! May your day shine bright! 🎄",
+      "Ho Ho Ho! Wishing you joy, peace & happiness! ✨",
+      "Sending you a special Santa gift & warm wishes! 🎁",
+      "May this Christmas bring endless smiles to you! 🌟",
+      "Season's Greetings! Have a magical celebration! ❄️"
+    ];
+
+    const screenBulbGlow = document.getElementById('screenBulbGlow');
+    const snowLayer = document.getElementById('snowLayer');
+    const santaGreeter = document.getElementById('santaGreeter');
+    const santaName = document.getElementById('santaName');
+    const santaWish = document.getElementById('santaWish');
+
+    function spawnSnowflake() {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = Math.random() > 0.3 ? '❄' : '•';
+      flake.style.left = `${Math.random() * 100}vw`;
+      flake.style.fontSize = `${10 + Math.random() * 14}px`;
+      const dur = 5 + Math.random() * 5;
+      flake.style.animationDuration = `${dur}s`;
+      snowLayer.appendChild(flake);
+      setTimeout(() => flake.remove(), dur * 1000);
+    }
+
+    let memberIdx = 0;
+    function showNextSantaWish() {
+      const name = members[memberIdx % members.length];
+      const wish = wishes[memberIdx % wishes.length];
+      santaName.textContent = `Hi ${name}! 👋`;
+      santaWish.textContent = wish;
+      santaGreeter.classList.add('show');
+      memberIdx++;
+
+      // Hide after 12s, then next member appears at the 25s mark
+      setTimeout(() => {
+        santaGreeter.classList.remove('show');
+      }, 12000);
+    }
+
+    // Wait 2 minutes (120,000 ms) from page open
+    setTimeout(() => {
+      screenBulbGlow.classList.add('active');
+      setInterval(spawnSnowflake, 220);
+
+      // Start Santa wishes 3 seconds after glow & snow begin
+      setTimeout(() => {
+        showNextSantaWish();
+        setInterval(showNextSantaWish, 25000);
+      }, 3000);
+    }, 120000);
+  </script>
+</body>
+</html>
