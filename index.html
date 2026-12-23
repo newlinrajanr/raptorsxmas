@@ -901,8 +901,18 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // Unlock speechSynthesis on first user click/tap
+    // Auto-enter fullscreen (on load if allowed, or on first click/tap)
+    function enterFullscreen() {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      }
+    }
+    enterFullscreen();
+
+    // Unlock speechSynthesis & enter fullscreen on first user click/tap
     document.addEventListener('click', () => {
+      enterFullscreen();
       if ('speechSynthesis' in window) {
         window.speechSynthesis.getVoices();
       }
