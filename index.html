@@ -963,29 +963,11 @@
       localStorage.setItem('gh_pat', ghTokenInput.value.trim());
     });
 
-    // Prepare Santa selfie overlay with red background cleanly removed
-    const santaOverlayCanvas = document.createElement('canvas');
+    // Load transparent Santa selfie PNG
     const santaImgRaw = new Image();
-    santaImgRaw.src = 'santa-selfie.jpg';
+    santaImgRaw.src = 'santa-selfie.png';
     let santaReady = false;
-
-    santaImgRaw.onload = () => {
-      santaOverlayCanvas.width = santaImgRaw.width;
-      santaOverlayCanvas.height = santaImgRaw.height;
-      const sCtx = santaOverlayCanvas.getContext('2d');
-      sCtx.drawImage(santaImgRaw, 0, 0);
-      const imgData = sCtx.getImageData(0, 0, santaOverlayCanvas.width, santaOverlayCanvas.height);
-      const d = imgData.data;
-      for (let i = 0; i < d.length; i += 4) {
-        const r = d[i], g = d[i + 1], b = d[i + 2];
-        // Remove all studio red & dark red shadow background
-        if (r > 25 && g < 45 && b < 45 && r > g * 2.1 && r > b * 2.1) {
-          d[i + 3] = 0;
-        }
-      }
-      sCtx.putImageData(imgData, 0, 0);
-      santaReady = true;
-    };
+    santaImgRaw.onload = () => { santaReady = true; };
 
     let pbStream = null;
     let pbRaf = null;
@@ -1002,8 +984,8 @@
 
         if (santaReady) {
           const sw = pbCanvas.width * 0.45;
-          const sh = (santaOverlayCanvas.height / santaOverlayCanvas.width) * sw;
-          pbCtx.drawImage(santaOverlayCanvas, pbCanvas.width - sw, pbCanvas.height - sh, sw, sh);
+          const sh = (santaImgRaw.height / santaImgRaw.width) * sw;
+          pbCtx.drawImage(santaImgRaw, pbCanvas.width - sw, pbCanvas.height - sh, sw, sh);
         }
       }
       if (!isCaptured) pbRaf = requestAnimationFrame(drawPbFrame);
