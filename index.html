@@ -616,7 +616,6 @@
         <button class="pb-action-btn" id="snapBtn">📸 Capture</button>
         <button class="pb-action-btn" id="retakeBtn" style="display:none;">🔄 Retake</button>
         <button class="pb-action-btn" id="downloadBtn" disabled>⬇️ Download</button>
-        <button class="pb-action-btn" id="uploadGhBtn" disabled>☁️ Save to GitHub</button>
         <span id="pbStatus" style="font-size:12px;"></span>
       </div>
       <div class="pb-token-row">
@@ -947,7 +946,6 @@
     const snapBtn = document.getElementById('snapBtn');
     const retakeBtn = document.getElementById('retakeBtn');
     const downloadBtn = document.getElementById('downloadBtn');
-    const uploadGhBtn = document.getElementById('uploadGhBtn');
     const ghTokenInput = document.getElementById('ghTokenInput');
     const pbStatus = document.getElementById('pbStatus');
 
@@ -956,7 +954,7 @@
       localStorage.setItem('gh_pat', ghTokenInput.value.trim());
     });
 
-    // Prepare Santa selfie overlay with red background keyed out
+    // Prepare Santa selfie overlay with red background cleanly removed
     const santaOverlayCanvas = document.createElement('canvas');
     const santaImgRaw = new Image();
     santaImgRaw.src = 'santa-selfie.jpg';
@@ -971,8 +969,8 @@
       const d = imgData.data;
       for (let i = 0; i < d.length; i += 4) {
         const r = d[i], g = d[i + 1], b = d[i + 2];
-        // Key out studio red background (high red, low green & blue)
-        if (r > 90 && g < 55 && b < 55 && (r - g) > 55) {
+        // Remove all studio red & dark red shadow background
+        if (r > 25 && g < 45 && b < 45 && r > g * 2.1 && r > b * 2.1) {
           d[i + 3] = 0;
         }
       }
@@ -1008,7 +1006,6 @@
       snapBtn.style.display = 'inline-block';
       retakeBtn.style.display = 'none';
       downloadBtn.disabled = true;
-      uploadGhBtn.disabled = true;
       pbStatus.textContent = 'Starting camera...';
       try {
         pbStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
@@ -1031,41 +1028,14 @@
 
     closePbBtn.addEventListener('click', closePhotoBooth);
 
-    snapBtn.addEventListener('click', () => {
-      isCaptured = true;
-      snapBtn.style.display = 'none';
-      retakeBtn.style.display = 'inline-block';
-      downloadBtn.disabled = false;
-      uploadGhBtn.disabled = false;
-      pbStatus.textContent = 'Captured!';
-    });
-
-    retakeBtn.addEventListener('click', () => {
-      isCaptured = false;
-      snapBtn.style.display = 'inline-block';
-      retakeBtn.style.display = 'none';
-      downloadBtn.disabled = true;
-      uploadGhBtn.disabled = true;
-      pbStatus.textContent = '';
-      drawPbFrame();
-    });
-
-    downloadBtn.addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.download = `raptors-santa-${Date.now()}.png`;
-      a.href = pbCanvas.toDataURL('image/png');
-      a.click();
-    });
-
-    uploadGhBtn.addEventListener('click', async () => {
+    async function autoSaveToGitHub() {
       const token = ghTokenInput.value.trim();
       if (!token) {
-        pbStatus.textContent = 'Please paste your GitHub Token first.';
+        pbStatus.textContent = 'Captured! (Add GitHub Token to auto-save)';
         return;
       }
       localStorage.setItem('gh_pat', token);
-      pbStatus.textContent = 'Uploading to GitHub...';
-      uploadGhBtn.disabled = true;
+      pbStatus.textContent = 'Captured! Saving to GitHub...';
       try {
         const base64 = pbCanvas.toDataURL('image/png').split(',')[1];
         const filename = `photos/selfie-${Date.now()}.png`;
@@ -1084,13 +1054,35 @@
           pbStatus.textContent = 'Saved to GitHub!';
         } else {
           const err = await res.json();
-          pbStatus.textContent = `Error: ${err.message || res.status}`;
-          uploadGhBtn.disabled = false;
+          pbStatus.textContent = `GitHub error: ${err.message || res.status}`;
         }
       } catch (e) {
-        pbStatus.textContent = 'Upload failed.';
-        uploadGhBtn.disabled = false;
+        pbStatus.textContent = 'GitHub upload failed.';
       }
+    }
+
+    snapBtn.addEventListener('click', () => {
+      isCaptured = true;
+      snapBtn.style.display = 'none';
+      retakeBtn.style.display = 'inline-block';
+      downloadBtn.disabled = false;
+      autoSaveToGitHub();
+    });
+
+    retakeBtn.addEventListener('click', () => {
+      isCaptured = false;
+      snapBtn.style.display = 'inline-block';
+      retakeBtn.style.display = 'none';
+      downloadBtn.disabled = true;
+      pbStatus.textContent = '';
+      drawPbFrame();
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `raptors-santa-${Date.now()}.png`;
+      a.href = pbCanvas.toDataURL('image/png');
+      a.click();
     });
   </script>
 </body>
