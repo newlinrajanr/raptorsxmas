@@ -750,6 +750,32 @@
       setTimeout(() => flake.remove(), dur * 1000);
     }
 
+    function speakSantaWish(name, wish) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const cleanWish = wish.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+      const text = `Ho ho ho! Ha ha ha! Hi ${name}! ${cleanWish}`;
+      const utter = new SpeechSynthesisUtterance(text);
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v =>
+        /david|mark|george|daniel|guy|male/i.test(v.name) && /en/i.test(v.lang)
+      ) || voices.find(v => /en/i.test(v.lang));
+      if (preferred) utter.voice = preferred;
+
+      utter.pitch = 0.65; // Deep jolly Santa voice
+      utter.rate = 0.88;
+      utter.volume = 1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Unlock speechSynthesis on first user click/tap
+    document.addEventListener('click', () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    }, { once: true });
+
     let memberIdx = 0;
     function showNextSantaWish() {
       const name = members[memberIdx % members.length];
@@ -757,6 +783,7 @@
       santaName.textContent = `Hi ${name}! 👋`;
       santaWish.textContent = wish;
       santaGreeter.classList.add('show');
+      speakSantaWish(name, wish);
       memberIdx++;
 
       // Hide after 12s, then next member appears at the 25s mark
