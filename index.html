@@ -387,6 +387,114 @@
       100% { transform: scale(1.18) rotate(6deg); }
     }
 
+    /* Photo Booth */
+    .photobooth-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 215, 110, 0.35);
+      background: rgba(0, 0, 0, 0.6);
+      color: #ffe8a3;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease;
+    }
+
+    .photobooth-btn:hover { transform: scale(1.06); }
+
+    .pb-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .pb-modal.open { display: flex; }
+
+    .pb-card {
+      background: #1f0005;
+      border: 2px solid #ffd875;
+      border-radius: 18px;
+      padding: 16px;
+      max-width: 680px;
+      width: 100%;
+      color: #ffe8a3;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .pb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .pb-close {
+      background: none;
+      border: none;
+      color: #ffe8a3;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .pb-canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 215, 110, 0.3);
+    }
+
+    .pb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pb-action-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 215, 110, 0.45);
+      background: #b3001b;
+      color: #fff3cc;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .pb-action-btn:hover { background: #d90429; }
+    .pb-action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .pb-token-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .pb-token-input {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 215, 110, 0.35);
+      background: rgba(0, 0, 0, 0.5);
+      color: #fff;
+      font-size: 12px;
+    }
+
     .seek-bar {
       width: 110px;
       accent-color: #ffd875;
@@ -465,7 +573,7 @@
     Screen Awake: Activating...
   </div>
 
-  <!-- Bottom Music Icon, 5s Long-Press Menu & Mini Controller -->
+  <!-- Bottom Music Icon, Photo Booth, 5s Long-Press Menu & Mini Controller -->
   <div class="music-widget">
     <div class="music-btn-wrap" title="Long press for 5 seconds to open music">
       <svg class="hold-ring" viewBox="0 0 44 44">
@@ -473,6 +581,8 @@
       </svg>
       <button class="music-btn" id="musicBtn" aria-label="Music">🎵</button>
     </div>
+
+    <button class="photobooth-btn" id="openPbBtn" title="Santa Photo Booth">📸</button>
 
     <div class="music-menu" id="musicMenu">
       <button class="lang-btn" id="btnTamil">🎵 Tamil</button>
@@ -492,6 +602,29 @@
   </div>
 
   <audio id="bgAudio" loop></audio>
+
+  <!-- Santa Photo Booth Modal -->
+  <div class="pb-modal" id="pbModal">
+    <div class="pb-card">
+      <div class="pb-header">
+        <span>📸 Santa Selfie Photo Booth</span>
+        <button class="pb-close" id="closePbBtn">✕</button>
+      </div>
+      <video id="pbVideo" autoplay playsinline style="display:none;"></video>
+      <canvas id="pbCanvas" class="pb-canvas" width="960" height="540"></canvas>
+      <div class="pb-actions">
+        <button class="pb-action-btn" id="snapBtn">📸 Capture</button>
+        <button class="pb-action-btn" id="retakeBtn" style="display:none;">🔄 Retake</button>
+        <button class="pb-action-btn" id="downloadBtn" disabled>⬇️ Download</button>
+        <button class="pb-action-btn" id="uploadGhBtn" disabled>☁️ Save to GitHub</button>
+        <span id="pbStatus" style="font-size:12px;"></span>
+      </div>
+      <div class="pb-token-row">
+        <span>GitHub Token:</span>
+        <input type="password" id="ghTokenInput" class="pb-token-input" placeholder="Paste GitHub PAT (saved in browser only)" />
+      </div>
+    </div>
+  </div>
 
   <script>
     // Positions (x%, y%) matched to bulbs and stars in banner.jpg
@@ -803,6 +936,162 @@
         setInterval(showNextSantaWish, 25000);
       }, 3000);
     }, 120000);
+
+    // Santa Photo Booth
+    const openPbBtn = document.getElementById('openPbBtn');
+    const closePbBtn = document.getElementById('closePbBtn');
+    const pbModal = document.getElementById('pbModal');
+    const pbVideo = document.getElementById('pbVideo');
+    const pbCanvas = document.getElementById('pbCanvas');
+    const pbCtx = pbCanvas.getContext('2d');
+    const snapBtn = document.getElementById('snapBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const uploadGhBtn = document.getElementById('uploadGhBtn');
+    const ghTokenInput = document.getElementById('ghTokenInput');
+    const pbStatus = document.getElementById('pbStatus');
+
+    ghTokenInput.value = localStorage.getItem('gh_pat') || '';
+    ghTokenInput.addEventListener('change', () => {
+      localStorage.setItem('gh_pat', ghTokenInput.value.trim());
+    });
+
+    // Prepare Santa selfie overlay with red background keyed out
+    const santaOverlayCanvas = document.createElement('canvas');
+    const santaImgRaw = new Image();
+    santaImgRaw.src = 'santa-selfie.jpg';
+    let santaReady = false;
+
+    santaImgRaw.onload = () => {
+      santaOverlayCanvas.width = santaImgRaw.width;
+      santaOverlayCanvas.height = santaImgRaw.height;
+      const sCtx = santaOverlayCanvas.getContext('2d');
+      sCtx.drawImage(santaImgRaw, 0, 0);
+      const imgData = sCtx.getImageData(0, 0, santaOverlayCanvas.width, santaOverlayCanvas.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        // Key out studio red background (high red, low green & blue)
+        if (r > 90 && g < 55 && b < 55 && (r - g) > 55) {
+          d[i + 3] = 0;
+        }
+      }
+      sCtx.putImageData(imgData, 0, 0);
+      santaReady = true;
+    };
+
+    let pbStream = null;
+    let pbRaf = null;
+    let isCaptured = false;
+
+    function drawPbFrame() {
+      if (!isCaptured && pbVideo.readyState >= 2) {
+        pbCtx.save();
+        // Mirror webcam
+        pbCtx.translate(pbCanvas.width, 0);
+        pbCtx.scale(-1, 1);
+        pbCtx.drawImage(pbVideo, 0, 0, pbCanvas.width, pbCanvas.height);
+        pbCtx.restore();
+
+        if (santaReady) {
+          const sw = pbCanvas.width * 0.45;
+          const sh = (santaOverlayCanvas.height / santaOverlayCanvas.width) * sw;
+          pbCtx.drawImage(santaOverlayCanvas, pbCanvas.width - sw, pbCanvas.height - sh, sw, sh);
+        }
+      }
+      if (!isCaptured) pbRaf = requestAnimationFrame(drawPbFrame);
+    }
+
+    openPbBtn.addEventListener('click', async () => {
+      pbModal.classList.add('open');
+      isCaptured = false;
+      snapBtn.style.display = 'inline-block';
+      retakeBtn.style.display = 'none';
+      downloadBtn.disabled = true;
+      uploadGhBtn.disabled = true;
+      pbStatus.textContent = 'Starting camera...';
+      try {
+        pbStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        pbVideo.srcObject = pbStream;
+        pbStatus.textContent = '';
+        drawPbFrame();
+      } catch (err) {
+        pbStatus.textContent = 'Camera access denied or unavailable.';
+      }
+    });
+
+    function closePhotoBooth() {
+      pbModal.classList.remove('open');
+      cancelAnimationFrame(pbRaf);
+      if (pbStream) {
+        pbStream.getTracks().forEach(t => t.stop());
+        pbStream = null;
+      }
+    }
+
+    closePbBtn.addEventListener('click', closePhotoBooth);
+
+    snapBtn.addEventListener('click', () => {
+      isCaptured = true;
+      snapBtn.style.display = 'none';
+      retakeBtn.style.display = 'inline-block';
+      downloadBtn.disabled = false;
+      uploadGhBtn.disabled = false;
+      pbStatus.textContent = 'Captured!';
+    });
+
+    retakeBtn.addEventListener('click', () => {
+      isCaptured = false;
+      snapBtn.style.display = 'inline-block';
+      retakeBtn.style.display = 'none';
+      downloadBtn.disabled = true;
+      uploadGhBtn.disabled = true;
+      pbStatus.textContent = '';
+      drawPbFrame();
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = `raptors-santa-${Date.now()}.png`;
+      a.href = pbCanvas.toDataURL('image/png');
+      a.click();
+    });
+
+    uploadGhBtn.addEventListener('click', async () => {
+      const token = ghTokenInput.value.trim();
+      if (!token) {
+        pbStatus.textContent = 'Please paste your GitHub Token first.';
+        return;
+      }
+      localStorage.setItem('gh_pat', token);
+      pbStatus.textContent = 'Uploading to GitHub...';
+      uploadGhBtn.disabled = true;
+      try {
+        const base64 = pbCanvas.toDataURL('image/png').split(',')[1];
+        const filename = `photos/selfie-${Date.now()}.png`;
+        const res = await fetch(`https://api.github.com/repos/newlinrajanr/raptorsxmas/contents/${filename}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Add Santa selfie ${filename}`,
+            content: base64
+          })
+        });
+        if (res.ok) {
+          pbStatus.textContent = 'Saved to GitHub!';
+        } else {
+          const err = await res.json();
+          pbStatus.textContent = `Error: ${err.message || res.status}`;
+          uploadGhBtn.disabled = false;
+        }
+      } catch (e) {
+        pbStatus.textContent = 'Upload failed.';
+        uploadGhBtn.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>
