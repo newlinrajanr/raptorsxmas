@@ -610,7 +610,7 @@
         <span>📸 Santa Selfie Photo Booth</span>
         <button class="pb-close" id="closePbBtn">✕</button>
       </div>
-      <video id="pbVideo" autoplay playsinline style="display:none;"></video>
+      <video id="pbVideo" autoplay playsinline muted style="position:fixed;opacity:0;pointer-events:none;width:1px;height:1px;"></video>
       <canvas id="pbCanvas" class="pb-canvas" width="960" height="540"></canvas>
       <div class="pb-actions">
         <button class="pb-action-btn" id="snapBtn">📸 Capture</button>
@@ -1020,10 +1020,11 @@
       try {
         pbStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
         pbVideo.srcObject = pbStream;
+        await pbVideo.play();
         pbStatus.textContent = '';
         drawPbFrame();
       } catch (err) {
-        pbStatus.textContent = 'Camera access denied or unavailable.';
+        pbStatus.textContent = `Camera error: ${err.name || 'Denied'} - ${err.message || ''}`;
       }
     });
 
